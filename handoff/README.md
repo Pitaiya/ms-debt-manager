@@ -1,0 +1,32 @@
+# Handoff do ms-debt-manager
+
+## Escopo
+
+Registra os débitos técnicos e sustenta o CRUD de débitos da `web-app`. Recebe do `parrot` o estado completo de cada scan, decide o que é novo ou resolvido e guarda o estado dos débitos. Trata só de débitos técnicos: o cruzamento de scan e métricas acontece fora daqui.
+
+## Decisões
+
+- **Stack:** Go, Chi, PostgreSQL com `pgx` e `sqlc` (sem ORM) e migrações com goose em `db/migrations/`. Decidida nas ADR-0001 e ADR-0002. O resumo está na Station, em `context/stack-managers.md`.
+- **Dois armazenamentos:** o estado dos débitos fica no PostgreSQL, sem expiração. O relatório bruto de cada scan vai para um bucket privado (R2 pela API S3), com expiração por prefixo. Só este serviço grava no bucket. Veja `context/technical-debt.md` na Station.
+- **Banco próprio:** nenhum outro serviço o acessa.
+- **Sem credenciais de GitHub ou Jira:** elas ficam no `ms-integrations`. Este serviço entrega pronto o corpo do comentário e o resultado do check.
+- **Formato do achado:** o schema `scan-report` do repo `contracts`.
+- **Especificação com OpenSpec:** o comportamento vive em `openspec/specs/` e muda por proposta em `openspec/changes/`, inclusive correção de bug. O fluxo é `/openspec-explore`, `/openspec-propose`, `/openspec-apply-change` e `/openspec-archive-change`. O contexto que o agente recebe está em `openspec/config.yaml`. Requisito mora só em `specs/`.
+- **Repo público:** antes de copiar conteúdo de fontes privadas (Confluence, `contracts`), confirme que ele pode ser publicado.
+
+## Pendências
+
+- Converter os requisitos do Confluence em specs do OpenSpec, uma mudança por comportamento.
+- Confirmar, com o dono deste serviço, os campos obrigatórios do `scan-report` e os valores de `severity`. Hoje são propostas no `contracts`.
+- Verificar se o R2 suporta expiração por prefixo.
+- Em aberto na Station: prazos de retenção, layout das chaves do bucket, formato dos eventos e infraestrutura de deploy.
+- Configurar a CI e conferir o ruleset do GitHub, conforme `handoff/repository-setup.md` da Station.
+- Criar `docs/` quando houver contexto durável do serviço.
+
+## Estado
+
+Scaffold: servidor Chi sem rotas. Ainda não há banco, migrações, testes nem interfaces.
+
+## Onde começar
+
+`openspec/config.yaml` (contexto do agente) e as notas da Station `context/technical-debt.md`, `context/stack-managers.md` e `context/integrations.md`. O código começa em `main.go`.

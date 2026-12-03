@@ -1,0 +1,8 @@
+schema_version: 1
+id: ms-debt-manager
+kind: service
+summary: Registra os débitos técnicos dos serviços e sustenta o CRUD de débitos.
+stack:
+  - go
+  - chi
+  - postgresql
