@@ -1,0 +1,65 @@
+# Configuração do OpenSpec do ms-debt-manager.
+#
+# Só os valores de context, rules e operations chegam ao prompt do agente. Comentários não.
+# Este arquivo RESUME o que a Station e as ADRs decidiram. A fonte de verdade fica lá:
+#   - ecossystem-station: context/technical-debt.md, stack-managers.md, integrations.md
+#   - ADR-0001 e ADR-0002 (Confluence, espaço CMED)
+# Quando uma dessas notas mudar, atualize este arquivo junto. Mantenha só o que o agente
+# não deduz lendo o código.
+
+schema: spec-driven
+
+context: |
+  Language: Portuguese (Brazil)
+  All artifacts must be written in Portuguese (Brazil).
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  ms-debt-manager (Pitaiya) registra débitos técnicos e sustenta o CRUD de débitos da
+  web-app. Trata só de débitos técnicos.
+
+  Fluxo desenhado: o parrot, na CI do cliente, envia os achados por HTTP, autenticado pela
+  chave de API do cliente e pela identidade do repositório. Cada scan traz o estado
+  completo, e este serviço decide o que é novo ou resolvido. Débitos intencionais entram
+  pelo CRUD. O achado tem um fingerprint estável, que nunca usa número de linha.
+
+  Armazenamento (ADR-0002):
+  - Estado dos débitos: PostgreSQL, sem expiração.
+  - Relatório bruto de cada scan: bucket privado (R2 pela API S3; MinIO no local) com
+    expiração por prefixo, ainda não verificada no R2. Só este serviço grava nele.
+  - Banco próprio, sem acesso de outros serviços. Os dados são separados por cliente.
+
+  Stack (ADR-0001 e ADR-0002): Go, Chi, pgx + sqlc (sem ORM), migrações goose em
+  db/migrations/.
+
+  Limites:
+  - Credenciais e chamadas ao GitHub e ao Jira ficam no ms-integrations. Este serviço
+    entrega prontos o corpo do comentário e o resultado do check.
+  - O formato do achado é o schema scan-report do repo contracts. Seus campos obrigatórios
+    e os valores de severity são propostas a confirmar com o dono deste serviço. Não
+    invente campos fora do schema e registre divergências como pergunta em aberto.
+  - Pergunte antes de decidir o que a Station marca como em aberto (por exemplo deploy,
+    formato de eventos, retenção e layout das chaves do bucket).
+
+  Fontes: repo ecossystem-station (notas em context/) e as ADRs no Confluence (CMED). Em
+  caso de conflito, valem a Station e as ADRs. Se a Station não estiver clonada, peça o
+  caminho à pessoa e não clone sem autorização.
+
+rules:
+  proposal:
+    - Declare o que está fora do escopo.
+    - Se a mudança tocar outro repo ou uma decisão da Station ou de uma ADR, cite a nota ou a ADR e liste o repo afetado em Impact.
+  specs:
+    - Use layout plano em openspec/specs/, com um nível e nomes em kebab-case.
+    - Todo requisito que leia ou grave débitos ou relatórios deve ter um cenário de isolamento entre clientes.
+  design:
+    - Se uma decisão contradisser a ADR-0001 ou a ADR-0002, pare e avise a pessoa. Mudar a stack exige uma nova ADR.
+  tasks:
+    - Quando a mudança alterar interfaces, stack ou dependências do serviço, inclua no mesmo grupo uma tarefa para atualizar service.yaml e docs/.
+
+operations:
+  apply:
+    guidance:
+      - Não faça commit, push nem Pull Request sem pedido da pessoa.
+  archive:
+    guidance:
+      - Antes de arquivar, confirme que service.yaml, docs/ e as notas da Station afetadas foram atualizados.
