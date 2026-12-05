@@ -15,7 +15,7 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
   ms-debt-manager (Pitaiya) registra débitos técnicos e sustenta o CRUD de débitos da
-  web-app. Trata só de débitos técnicos.
+  app web do twig. Trata só de débitos técnicos.
 
   Fluxo desenhado: o parrot, na CI do cliente, envia os achados por HTTP, autenticado pela
   chave de API do cliente e pela identidade do repositório. Cada scan traz o estado

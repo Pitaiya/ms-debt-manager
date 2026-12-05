@@ -2,7 +2,7 @@
 
 ## Escopo
 
-Registra os débitos técnicos e sustenta o CRUD de débitos da `web-app`. Recebe do `parrot` o estado completo de cada scan, decide o que é novo ou resolvido e guarda o estado dos débitos. Trata só de débitos técnicos: o cruzamento de scan e métricas acontece fora daqui.
+Registra os débitos técnicos e sustenta o CRUD de débitos do app web do `twig`. Recebe do `parrot` o estado completo de cada scan, decide o que é novo ou resolvido e guarda o estado dos débitos. Trata só de débitos técnicos: o cruzamento de scan e métricas acontece fora daqui.
 
 ## Decisões
 
