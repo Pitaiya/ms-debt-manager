@@ -8,6 +8,14 @@ Registra os débitos técnicos e sustenta o CRUD de débitos da `web-app`. Receb
 
 - **Stack:** Go, Chi, PostgreSQL com `pgx` e `sqlc` (sem ORM) e migrações com goose em `db/migrations/`. Decidida nas ADR-0001 e ADR-0002. O resumo está na Station, em `context/stack-managers.md`.
 - **Dois armazenamentos:** o estado dos débitos fica no PostgreSQL, sem expiração. O relatório bruto de cada scan vai para um bucket privado (R2 pela API S3), com expiração por prefixo. Só este serviço grava no bucket. Veja `context/technical-debt.md` na Station.
+- **Arquitetura:** princípios da Clean Architecture, com pacotes por domínio em `internal/` e sem pastas por camada (ADR-0005, no Confluence, ainda como Proposta).
+  - Pacotes previstos: `debt`, `scan` e `prreport` (domínio), `httpapi` (entrada), `postgres`, `reportstore` e `integrations` (adaptadores).
+  - O domínio não importa Chi, `pgx`, código do `sqlc`, cliente S3 nem adaptadores.
+  - A interface é declarada por quem a usa, e interfaces ficam nas fronteiras externas.
+  - Handlers não têm regra de negócio.
+  - O caso de uso define o limite da transação por uma interface, sem expor o `pgx`.
+  - Tipos do `sqlc` ficam em `postgres`, e DTOs HTTP em `httpapi`.
+  - A montagem das implementações fica no `main.go`.
 - **Banco próprio:** nenhum outro serviço o acessa.
 - **Sem credenciais de GitHub ou Jira:** elas ficam no `ms-integrations`. Este serviço entrega pronto o corpo do comentário e o resultado do check.
 - **Formato do achado:** o schema `scan-report` do repo `contracts`.
@@ -20,6 +28,8 @@ Registra os débitos técnicos e sustenta o CRUD de débitos da `web-app`. Receb
 - Confirmar, com o dono deste serviço, os campos obrigatórios do `scan-report` e os valores de `severity`. Hoje são propostas no `contracts`.
 - Verificar se o R2 suporta expiração por prefixo.
 - Em aberto na Station: prazos de retenção, layout das chaves do bucket, formato dos eventos e infraestrutura de deploy.
+- Marcar a ADR-0005 como Aceita e atualizar o status citado aqui.
+- Verificar as importações do domínio na CI com `depguard`, do `golangci-lint`.
 - Configurar a CI e conferir o ruleset do GitHub, conforme `handoff/repository-setup.md` da Station.
 - Criar `docs/` quando houver contexto durável do serviço.
 
