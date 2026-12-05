@@ -3,7 +3,7 @@
 # Só os valores de context, rules e operations chegam ao prompt do agente. Comentários não.
 # Este arquivo RESUME o que a Station e as ADRs decidiram. A fonte de verdade fica lá:
 #   - ecossystem-station: context/technical-debt.md, stack-managers.md, integrations.md
-#   - ADR-0001 e ADR-0002 (Confluence, espaço CMED)
+#   - ADR-0001, ADR-0002 e ADR-0005 (Confluence, espaço CMED)
 # Quando uma dessas notas mudar, atualize este arquivo junto. Mantenha só o que o agente
 # não deduz lendo o código.
 
@@ -31,6 +31,15 @@ context: |
   Stack (ADR-0001 e ADR-0002): Go, Chi, pgx + sqlc (sem ORM), migrações goose em
   db/migrations/.
 
+  Arquitetura (ADR-0005): princípios da Clean Architecture, com pacotes por domínio em
+  internal/ e sem pastas por camada.
+  Pacotes previstos: debt, scan e prreport (domínio), httpapi (entrada), postgres, reportstore e integrations (adaptadores).
+  O domínio não importa Chi, pgx, código do sqlc, cliente S3 nem adaptadores. A interface
+  é declarada por quem a usa, e interfaces ficam nas fronteiras externas. Handlers não têm
+  regra de negócio. O caso de uso define o limite da transação por uma interface, sem
+  expor o pgx. Tipos do sqlc ficam em postgres, e DTOs HTTP em httpapi. A montagem das
+  implementações fica no main.go.
+
   Limites:
   - Credenciais e chamadas ao GitHub e ao Jira ficam no ms-integrations. Este serviço
     entrega prontos o corpo do comentário e o resultado do check.
@@ -53,6 +62,7 @@ rules:
     - Todo requisito que leia ou grave débitos ou relatórios deve ter um cenário de isolamento entre clientes.
   design:
     - Se uma decisão contradisser a ADR-0001 ou a ADR-0002, pare e avise a pessoa. Mudar a stack exige uma nova ADR.
+    - Se o desenho contrariar a ADR-0005, pare e avise a pessoa.
   tasks:
     - Quando a mudança alterar interfaces, stack ou dependências do serviço, inclua no mesmo grupo uma tarefa para atualizar service.yaml e docs/.
 
