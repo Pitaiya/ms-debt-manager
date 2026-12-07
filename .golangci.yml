@@ -1,0 +1,34 @@
+version: "2"
+
+linters:
+  # The standard set (errcheck, govet, ineffassign, staticcheck, unused) plus
+  # depguard, which enforces the dependency rule from ADR-0005.
+  default: standard
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        domain:
+          # Domain packages. A path that does not exist yet matches nothing.
+          files:
+            - "**/internal/debt/**"
+            - "**/internal/scan/**"
+            - "**/internal/prreport/**"
+          deny:
+            - pkg: github.com/go-chi/chi
+              desc: the domain does not depend on the HTTP router (ADR-0005)
+            - pkg: github.com/jackc/pgx
+              desc: the domain does not depend on the database driver (ADR-0005)
+            - pkg: github.com/aws/aws-sdk-go
+              desc: the domain does not depend on an S3 client (ADR-0005)
+            - pkg: github.com/minio/minio-go
+              desc: the domain does not depend on an S3 client (ADR-0005)
+            - pkg: github.com/Pitaiya/ms-debt-manager/internal/postgres
+              desc: sqlc code and the database adapter stay outside the domain (ADR-0005)
+            - pkg: github.com/Pitaiya/ms-debt-manager/internal/httpapi
+              desc: the domain does not import adapters (ADR-0005)
+            - pkg: github.com/Pitaiya/ms-debt-manager/internal/reportstore
+              desc: the domain does not import adapters (ADR-0005)
+            - pkg: github.com/Pitaiya/ms-debt-manager/internal/integrations
+              desc: the domain does not import adapters (ADR-0005)

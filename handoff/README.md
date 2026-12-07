@@ -20,6 +20,7 @@ Registra os débitos técnicos e sustenta o CRUD de débitos do app web do `twig
 - **Sem credenciais de GitHub ou Jira:** elas ficam no `ms-integrations`. Este serviço entrega pronto o corpo do comentário e o resultado do check.
 - **Formato do achado:** o schema `scan-report` do repo `contracts`.
 - **Especificação com OpenSpec:** o comportamento vive em `openspec/specs/` e muda por proposta em `openspec/changes/`, inclusive correção de bug. O fluxo é `/openspec-explore`, `/openspec-propose`, `/openspec-apply-change` e `/openspec-archive-change`. O contexto que o agente recebe está em `openspec/config.yaml`. Requisito mora só em `specs/`.
+- **CI:** os jobs `verify` e `lint` do `.github/workflows/ci.yml` rodam em todo Pull Request e em push na `main`. O `depguard`, no `.golangci.yml`, barra nos pacotes `debt`, `scan` e `prreport` os imports de Chi, `pgx`, clientes S3 e dos pacotes `postgres`, `httpapi`, `reportstore` e `integrations`. Ao criar um pacote de domínio ou adotar outra biblioteca de infraestrutura, atualize a regra.
 - **Repo público:** antes de copiar conteúdo de fontes privadas (Confluence, `contracts`), confirme que ele pode ser publicado.
 
 ## Pendências
@@ -28,8 +29,6 @@ Registra os débitos técnicos e sustenta o CRUD de débitos do app web do `twig
 - Confirmar, com o dono deste serviço, os campos obrigatórios do `scan-report` e os valores de `severity`. Hoje são propostas no `contracts`.
 - Verificar se o R2 suporta expiração por prefixo.
 - Em aberto na Station: prazos de retenção, layout das chaves do bucket, formato dos eventos e infraestrutura de deploy.
-- Verificar as importações do domínio na CI com `depguard`, do `golangci-lint`.
-- Configurar a CI e conferir o ruleset do GitHub, conforme `handoff/repository-setup.md` da Station.
 - Criar `docs/` quando houver contexto durável do serviço.
 
 ## Estado
