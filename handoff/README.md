@@ -16,6 +16,8 @@ Registra os débitos técnicos e sustenta o CRUD de débitos do app web do `twig
   - O caso de uso define o limite da transação por uma interface, sem expor o `pgx`.
   - Tipos do `sqlc` ficam em `postgres`, e DTOs HTTP em `httpapi`.
   - A montagem das implementações fica no `main.go`.
+- **Ambiente local:** `compose.yaml` com PostgreSQL 18 e SeaweedFS (`weed mini`) como S3 local. A ADR-0006 trocou o MinIO da ADR-0002, que foi descontinuado. O `make up` espera o bucket existir, porque o SeaweedFS o cria depois de subir. O container roda só o necessário ao S3: WebDAV e os catálogos Iceberg e Lance ficam desligados. O servidor de administração, que não tem autenticação, sempre sobe, mas fica no loopback do container com a interface desligada. Só a porta do S3 é publicada.
+- **Configuração:** só por variáveis de ambiente, lidas e validadas em `internal/config` e montadas no `main.go`. O `.env.example` traz apenas valores locais. Segredos reais vêm do Infisical e nunca entram no repo nem nas mensagens de erro.
 - **Banco próprio:** nenhum outro serviço o acessa.
 - **Sem credenciais de GitHub ou Jira:** elas ficam no `ms-integrations`. Este serviço entrega pronto o corpo do comentário e o resultado do check.
 - **Formato do achado:** o schema `scan-report` do repo `contracts`.
@@ -33,7 +35,7 @@ Registra os débitos técnicos e sustenta o CRUD de débitos do app web do `twig
 
 ## Estado
 
-Scaffold: servidor Chi sem rotas. Ainda não há banco, migrações, testes nem interfaces.
+Scaffold: servidor Chi sem rotas, que lê e valida a configuração. O ambiente local sobe o PostgreSQL e o S3, mas o serviço ainda não conecta a eles. Ainda não há migrações nem interfaces.
 
 ## Onde começar
 

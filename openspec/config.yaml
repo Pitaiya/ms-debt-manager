@@ -22,10 +22,12 @@ context: |
   completo, e este serviço decide o que é novo ou resolvido. Débitos intencionais entram
   pelo CRUD. O achado tem um fingerprint estável, que nunca usa número de linha.
 
-  Armazenamento (ADR-0002):
+  Armazenamento (ADR-0002 e ADR-0006):
   - Estado dos débitos: PostgreSQL, sem expiração.
-  - Relatório bruto de cada scan: bucket privado (R2 pela API S3; MinIO no local) com
+  - Relatório bruto de cada scan: bucket privado (R2 pela API S3; SeaweedFS no local) com
     expiração por prefixo, ainda não verificada no R2. Só este serviço grava nele.
+  - Configuração só por variáveis de ambiente (internal/config); ambiente local com
+    make up, make run e make down.
   - Banco próprio, sem acesso de outros serviços. Os dados são separados por cliente.
 
   Stack (ADR-0001 e ADR-0002): Go, Chi, pgx + sqlc (sem ORM), migrações goose em
